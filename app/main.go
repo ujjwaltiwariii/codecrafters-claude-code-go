@@ -78,7 +78,7 @@ func main() {
 	if resp.Choices[0].Message.ToolCalls != nil {
 		if resp.Choices[0].Message.ToolCalls[0].Type == "function" {
 			if resp.Choices[0].Message.ToolCalls[0].Function.Name == "Read" {
-				arg = resp.Choices[0].Message.ToolCalls[0].Function.Arguments
+
 				type argStruct struct {
 					FilePath string `json:"file_path"`
 				}
