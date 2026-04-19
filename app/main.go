@@ -83,12 +83,13 @@ func main() {
 		//	}
 		//
 		//	))
-		message = append(message, openai.ChatCompletionMessageParamUnion{
-			OfAssistant: &openai.ChatCompletionAssistantMessageParam{
-				Content: openai.ChatCompletionAssistantMessageParamContentUnion{
-					OfString: openai.String(resp.Choices[0].Message.Content),
-				},
-			}})
+		//message = append(message, openai.ChatCompletionMessageParamUnion{
+		//	OfAssistant: &openai.ChatCompletionAssistantMessageParam{
+		//		Content: openai.ChatCompletionAssistantMessageParamContentUnion{
+		//			OfString: openai.String(resp.Choices[0].Message.Content),
+		//		},
+		//	}})
+		message = append(message, resp.Choices[0].Message.ToParam())
 		if resp.Choices[0].Message.ToolCalls != nil {
 			if resp.Choices[0].Message.ToolCalls[0].Type == "function" {
 				if resp.Choices[0].Message.ToolCalls[0].Function.Name == "Read" {
