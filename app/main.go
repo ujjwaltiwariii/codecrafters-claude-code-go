@@ -124,10 +124,10 @@ func main() {
 							},
 						},
 					})
-				}else if resp.Choices[0].Message.ToolCalls[0].Function.Name == "Write"{
+				} else if resp.Choices[0].Message.ToolCalls[0].Function.Name == "Write" {
 					type argStruct struct {
 						FilePath string `json:"file_path"`
-						Content string `json:"content"`
+						Content  string `json:"content"`
 					}
 					var args argStruct
 					err := json.Unmarshal([]byte(resp.Choices[0].Message.ToolCalls[0].Function.Arguments), &args)
@@ -140,7 +140,7 @@ func main() {
 						fmt.Fprintf(os.Stderr, "error: %v\n", err)
 						os.Exit(1)
 
-				}
+					}
 					message = append(message, openai.ChatCompletionMessageParamUnion{
 						OfTool: &openai.ChatCompletionToolMessageParam{
 							ToolCallID: resp.Choices[0].Message.ToolCalls[0].ID,
@@ -150,10 +150,11 @@ func main() {
 						},
 					})
 
+				}
+			} else {
+				fmt.Print(resp.Choices[0].Message.Content)
+				break
 			}
-		} else {
-			fmt.Print(resp.Choices[0].Message.Content)
-			break
 		}
 	}
 }
