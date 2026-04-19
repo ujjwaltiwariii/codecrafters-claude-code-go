@@ -48,7 +48,7 @@ func main() {
 						Name:        "Read",
 						Description: openai.String("Read and return the contents of a file"),
 						Parameters: openai.FunctionParameters{
-							Type: "object",
+							"type": "object",
 							"properties": map[string]any{
 								"file_path": map[string]any{
 									"type":        "string",
