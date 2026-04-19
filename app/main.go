@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"os/exec"
 
 	"github.com/openai/openai-go/v3"
 	"github.com/openai/openai-go/v3/option"
@@ -81,6 +82,21 @@ func main() {
 								"required": []string{"file_path", "content"},
 							},
 						}),
+					openai.ChatCompletionFunctionTool(
+						openai.FunctionDefinitionParam{
+							Name:        "Bash",
+							Description: openai.String("Execute a shell command"),
+							Parameters: openai.FunctionParameters{
+								"type": "object",
+								"properties": map[string]any{
+									"command": map[string]any{
+										"type":        "string",
+										"description": "The command to execute",
+									},
+								},
+								"required": []string{"command"},
+							},
+						}),
 				},
 			},
 		)
@@ -147,6 +163,31 @@ func main() {
 								ToolCallID: toolCall.ID,
 								Content: openai.ChatCompletionToolMessageParamContentUnion{
 									OfString: openai.String(string("Successfully wrote to file " + args.FilePath)),
+								},
+							},
+						})
+
+					} else if toolCall.Function.Name == "Bash" {
+						type argStruct struct {
+							Command string `json:"command"`
+						}
+						var args argStruct
+						err := json.Unmarshal([]byte(toolCall.Function.Arguments), &args)
+						if err != nil {
+							fmt.Fprintf(os.Stderr, "error: %v\n", err)
+							os.Exit(1)
+						}
+						cmdOutput, err := exec.Command(args.Command).Output()
+						if err != nil {
+							fmt.Fprintf(os.Stderr, "error: %v\n", err)
+							os.Exit(1)
+
+						}
+						message = append(message, openai.ChatCompletionMessageParamUnion{
+							OfTool: &openai.ChatCompletionToolMessageParam{
+								ToolCallID: toolCall.ID,
+								Content: openai.ChatCompletionToolMessageParamContentUnion{
+									OfString: openai.String(string(cmdOutput)),
 								},
 							},
 						})
