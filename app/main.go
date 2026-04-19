@@ -62,6 +62,25 @@ func main() {
 								"required": []string{"file_path"},
 							},
 						}),
+					openai.ChatCompletionFunctionTool(
+						openai.FunctionDefinitionParam{
+							Name:        "Write",
+							Description: openai.String("Write content to a file"),
+							Parameters: openai.FunctionParameters{
+								"type": "object",
+								"properties": map[string]any{
+									"file_path": map[string]any{
+										"type":        "string",
+										"description": "The path to the file to write",
+									},
+									"content": map[string]any{
+										"type":        "string",
+										"description": "The content to write to the file",
+									},
+								},
+								"required": []string{"file_path", "content"},
+							},
+						}),
 				},
 			},
 		)
@@ -77,18 +96,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Logs from your program will appear here!")
 
 		// TODO: Uncomment the line below to pass the first stage
-		//append(message,openai.ChatCompletionMessageParamUnion(
-		//	openai.ChatCompletionToolMessageParam{
-		//
-		//	}
-		//
-		//	))
-		//message = append(message, openai.ChatCompletionMessageParamUnion{
-		//	OfAssistant: &openai.ChatCompletionAssistantMessageParam{
-		//		Content: openai.ChatCompletionAssistantMessageParamContentUnion{
-		//			OfString: openai.String(resp.Choices[0].Message.Content),
-		//		},
-		//	}})
+
 		message = append(message, resp.Choices[0].Message.ToParam())
 		if resp.Choices[0].Message.ToolCalls != nil {
 			if resp.Choices[0].Message.ToolCalls[0].Type == "function" {
