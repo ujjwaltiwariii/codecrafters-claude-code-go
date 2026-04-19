@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -74,4 +75,27 @@ func main() {
 
 	// TODO: Uncomment the line below to pass the first stage
 	fmt.Print(resp.Choices[0].Message.Content)
+	if resp.Choices[0].Message.ToolCalls != nil {
+		if resp.Choices[0].Message.ToolCalls[0].Type == "function" {
+			if resp.Choices[0].Message.ToolCalls[0].Function.Name == "Read" {
+				arg = resp.Choices[0].Message.ToolCalls[0].Function.Arguments
+				type argStruct struct {
+					FilePath string `json:"file_path"`
+				}
+				var args argStruct
+				err := json.Unmarshal([]byte(resp.Choices[0].Message.ToolCalls[0].Function.Arguments), &args)
+				if err != nil {
+					fmt.Fprintf(os.Stderr, "error: %v\n", err)
+					os.Exit(1)
+				}
+				content, err := os.ReadFile(args.FilePath)
+				if err != nil {
+					fmt.Fprintf(os.Stderr, "error: %v\n", err)
+					os.Exit(1)
+				}
+				fmt.Print(string(content))
+			}
+
+		}
+	}
 }
