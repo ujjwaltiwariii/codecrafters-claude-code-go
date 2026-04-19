@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 
 	"github.com/openai/openai-go/v3"
 	"github.com/openai/openai-go/v3/option"
@@ -177,7 +178,8 @@ func main() {
 							fmt.Fprintf(os.Stderr, "error: %v\n", err)
 							os.Exit(1)
 						}
-						cmdOutput, err := exec.Command(args.Command).Output()
+						parts := strings.Split(args.Command, " ")
+						cmdOutput, err := exec.Command(parts[0], parts[1:]...).Output()
 						if err != nil {
 							fmt.Fprintf(os.Stderr, "error: %v\n", err)
 							os.Exit(1)
