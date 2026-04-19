@@ -152,11 +152,11 @@ func main() {
 						})
 
 					}
-				} else {
-					fmt.Print(resp.Choices[0].Message.Content)
-					break
 				}
 			}
+		} else {
+			fmt.Print(resp.Choices[0].Message.Content)
+			break
 		}
 	}
 }
